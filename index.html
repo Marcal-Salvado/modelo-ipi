@@ -202,6 +202,41 @@ footer{border-top:1px solid var(--linia); padding-block:26px 40px; font-size:12.
 footer a{color:var(--blau-fosc)}
 .h3{font-size:13px; font-weight:600; color:var(--blau-fosc); margin-bottom:12px; letter-spacing:.01em}
 
+/* ---------- obra ---------- */
+.obra{
+  margin-top:30px; padding:22px 26px; background:var(--paper);
+  border:1px solid var(--linia); border-left:4px solid var(--blau); border-radius:0 var(--r) var(--r) 0;
+}
+.obra-t{font-family:'Fraunces',serif; font-size:clamp(17px,2.1vw,23px); font-weight:500; line-height:1.28; color:var(--blau-fosc); max-width:56ch}
+.obra-a{font-size:16px; font-weight:600; margin-top:11px}
+.obra-m{font-size:12.5px; color:var(--tinta-45); margin-top:5px; line-height:1.5}
+
+/* ---------- taller: controles a la izquierda, resultado fijo a la derecha ---------- */
+.taller{display:grid; grid-template-columns:minmax(0,1fr) 476px; gap:30px; align-items:start}
+.taller > .col-ctrl{min-width:0}
+.panell{position:sticky; top:70px; max-height:calc(100vh - 88px); display:flex; flex-direction:column}
+.panell .card{display:flex; flex-direction:column; min-height:0}
+.tabs{display:flex; gap:3px; padding:12px 14px 0; border-bottom:1px solid var(--linia); flex:none; flex-wrap:wrap}
+.tabs button{
+  font:inherit; font-size:12.5px; padding:7px 12px; border:0; background:transparent;
+  color:var(--tinta-70); cursor:pointer; border-radius:8px 8px 0 0; border-bottom:2px solid transparent;
+  transition:.15s var(--t); white-space:nowrap;
+}
+.tabs button:hover{color:var(--blau-fosc); background:var(--blau-suau)}
+.tabs button[aria-selected=true]{color:var(--blau-fosc); font-weight:600; border-bottom-color:var(--blau)}
+.tabs button:focus-visible{outline:2px solid var(--blau); outline-offset:-2px}
+.panell-cos{padding:18px; overflow:auto; min-height:0}
+.panell h3{font-size:13px; font-weight:600; color:var(--blau-fosc); margin-bottom:4px; font-family:'IBM Plex Sans',sans-serif}
+.panell .peu{font-size:11.5px; color:var(--tinta-45); line-height:1.5; margin-top:12px}
+.panell .fila{grid-template-columns:22px 1fr 52px; gap:9px; padding:7px 0}
+.panell .nom{font-size:12.5px}
+.panell .valor{font-size:16px}
+.panell .barra{height:18px}
+@media(max-width:1150px){
+  .taller{grid-template-columns:1fr}
+  .panell{position:static; max-height:none; margin-bottom:8px}
+  .panell-cos{overflow:visible}
+}
 @media(max-width:900px){ .grid2{grid-template-columns:1fr} nav{display:none} }
 @media(prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} html{scroll-behavior:auto} }
 </style>
@@ -212,7 +247,6 @@ footer a{color:var(--blau-fosc)}
   <div class="wrap bar">
     <div class="marca">IPI<span>·</span>Índice de Prioridad de Implantación</div>
     <nav>
-      <a href="#orden">Ordenación</a>
       <a href="#pesos">Ponderación</a>
       <a href="#puntuaciones">Puntuaciones</a>
       <a href="#filtros">Filtros</a>
@@ -229,22 +263,19 @@ footer a{color:var(--blau-fosc)}
   <p class="lede">Un centenar de algoritmos identificados en el sistema sanitario catalán y una capacidad de absorción limitada. Este instrumento ordena las candidaturas de adopción a partir de doce criterios derivados de la guía AQuAS 2024, excluye las que no reúnen condiciones mínimas y muestra en qué medida el resultado depende de los supuestos adoptados.</p>
   <p class="avis" style="margin-top:0"><span>▲</span><span><b>Datos de ejemplo.</b> Los juicios de comparación y las puntuaciones son sintéticos: sirven para mostrar el funcionamiento del procedimiento, no para recomendar la prioridad real de ninguna candidatura.</span></p>
   </div>
+  <div class="obra">
+    <p class="obra-t">Modelo heurístico multicriterio para priorizar la adopción de herramientas de inteligencia artificial en organizaciones sanitarias</p>
+    <p class="obra-a">Elena Bianca Ciobanu Selaru</p>
+    <p class="obra-m">Trabajo de Fin de Máster · Máster Universitario en Gestión Sanitaria · Universitat Internacional de Catalunya · Curso 2025-2026 · Director: Joan Guanyabens Calvet</p>
+  </div>
 </div>
 
-<!-- ============================ ORDENACIÓN ============================ -->
-<section id="orden" class="wrap">
-  <div class="tit"><span class="num">01</span><h2>Ordenación</h2></div>
-  <p class="sub">Cada barra descompone el índice en la aportación de los cuatro bloques de criterios. Mueva cualquier control de las secciones siguientes y observe cómo se reordena. Bajo la línea quedan las candidaturas excluidas por los filtros, con el motivo concreto.</p>
-  <div class="card pad">
-    <div id="escala"></div>
-    <div class="lleg" id="llegenda"></div>
-    <p class="nota" id="nota-orden"></p>
-  </div>
-</section>
-
-<!-- ============================ PESOS ============================ -->
-<section id="pesos" class="wrap">
-  <div class="tit"><span class="num">02</span><h2>Ponderación</h2></div>
+<!-- ============================ TALLER ============================ -->
+<div class="wrap">
+<div class="taller">
+  <div class="col-ctrl">
+<section id="pesos">
+  <div class="tit"><span class="num">01</span><h2>Ponderación</h2></div>
   <p class="sub">Los pesos no se fijan directamente: se deducen de comparaciones entre pares. Cada control responde a una pregunta concreta, del tipo «cuánto vale pasar del peor al mejor nivel en este criterio frente a hacerlo en aquel». El indicador de coherencia avisa si los juicios se contradicen entre sí.</p>
   <div class="grid2">
     <div class="card pad">
@@ -261,11 +292,8 @@ footer a{color:var(--blau-fosc)}
     <p class="h3">Pesos resultantes</p>
     <div id="graf-pesos"></div>
   </div>
-</section>
-
-<!-- ============================ PUNTUACIONES ============================ -->
-<section id="puntuaciones" class="wrap">
-  <div class="tit"><span class="num">03</span><h2>Puntuaciones</h2></div>
+</section><section id="puntuaciones">
+  <div class="tit"><span class="num">02</span><h2>Puntuaciones</h2></div>
   <p class="sub">Cada candidatura se puntúa de 0 a 5 en los doce criterios. La escala mide la magnitud del fenómeno, no su deseabilidad: en los criterios de penalización, señalados con (−), un valor alto es desfavorable. Las celdas en ámbar incumplen un filtro.</p>
   <div class="card pad" style="overflow-x:auto">
     <table id="taula-punts"></table>
@@ -273,11 +301,8 @@ footer a{color:var(--blau-fosc)}
       <button class="btn ghost" id="btn-reset-punt">Restablecer puntuaciones</button>
     </div>
   </div>
-</section>
-
-<!-- ============================ FILTROS ============================ -->
-<section id="filtros" class="wrap">
-  <div class="tit"><span class="num">04</span><h2>Filtros</h2></div>
+</section><section id="filtros">
+  <div class="tit"><span class="num">03</span><h2>Filtros</h2></div>
   <p class="sub">Cinco condiciones no admiten compensación: una candidatura sin datos disponibles no gana viabilidad por su impacto clínico. Se aplican antes de calcular el índice. Toda exclusión genera un informe de la carencia detectada.</p>
   <div class="grid3" id="ctrl-filtres"></div>
   <div class="card pad" style="margin-top:18px">
@@ -285,10 +310,48 @@ footer a{color:var(--blau-fosc)}
     <div id="bretxes"></div>
   </div>
 </section>
+  </div>
+
+  <aside class="panell" id="panell">
+    <div class="card">
+      <div class="tabs" role="tablist" aria-label="Resultados">
+        <button role="tab" data-p="orden"  aria-selected="true">Ordenación</button>
+        <button role="tab" data-p="pesos"  aria-selected="false">Pesos</button>
+        <button role="tab" data-p="contra" aria-selected="false">Contraste</button>
+        <button role="tab" data-p="domin"  aria-selected="false">Dominancia</button>
+      </div>
+      <div class="panell-cos">
+        <div data-panel="orden">
+          <h3>Ordenación</h3>
+          <p class="peu" style="margin:0 0 14px">Mueva cualquier control y observe cómo se reordena. Bajo la línea, las candidaturas excluidas por los filtros.</p>
+          <div id="escala"></div>
+          <div class="lleg" id="llegenda"></div>
+          <p class="peu" id="nota-orden"></p>
+        </div>
+        <div data-panel="pesos" hidden>
+          <h3>Pesos resultantes</h3>
+          <p class="peu" style="margin:0 0 14px">Peso global de cada criterio, deducido de las comparaciones por pares.</p>
+          <div id="graf-pesos"></div>
+        </div>
+        <div data-panel="contra" hidden>
+          <h3>Ordenación por ambos métodos</h3>
+          <p class="peu" style="margin:0 0 10px">La misma matriz y los mismos pesos, agregados de otra manera. En ámbar, las posiciones que cambian.</p>
+          <div id="graf-topsis"></div>
+        </div>
+        <div data-panel="domin" hidden>
+          <h3>Dominancia sobre los doce criterios</h3>
+          <p class="peu" style="margin:0 0 12px">Una candidatura domina a otra si la iguala o supera en los doce criterios y la mejora en al menos uno. No depende de los pesos.</p>
+          <div id="dominancia"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+</div>
 
 <!-- ============================ ROBUSTEZ ============================ -->
 <section id="robustez" class="wrap">
-  <div class="tit"><span class="num">05</span><h2>Robustez</h2></div>
+  <div class="tit"><span class="num">04</span><h2>Robustez</h2></div>
   <p class="sub">Un índice compuesto siempre produce una cifra, y toda cifra aparenta firmeza. Esta simulación repite el cálculo miles de veces con ponderaciones ligeramente distintas y cuenta en qué posición queda cada candidatura. Si una posición solo se sostiene con una ponderación concreta, aquí se ve.</p>
   <div class="card pad">
     <div class="fila-btn">
@@ -312,21 +375,11 @@ footer a{color:var(--blau-fosc)}
   </div>
 </section>
 
-<!-- ============================ CONTRASTE ============================ -->
 <section id="contraste" class="wrap">
-  <div class="tit"><span class="num">06</span><h2>Contraste</h2></div>
-  <p class="sub">La misma matriz de puntuaciones y los mismos pesos, agregados de otra manera. TOPSIS mide distancias a un desempeño ideal en lugar de sumar aportaciones ponderadas, de modo que penaliza más las carencias acusadas. Si una posición cambia al cambiar el método, esa posición depende de que se acepte la compensación entre criterios.</p>
-  <div class="grid2b">
-    <div class="card pad">
-      <p class="h3">Ordenación por ambos métodos</p>
-      <div id="graf-topsis"></div>
-    </div>
-    <div class="card pad">
-      <p class="h3">Dominancia sobre los doce criterios</p>
-      <p class="nota" style="margin:0 0 14px">Una candidatura domina a otra si la iguala o supera en los doce criterios y la mejora en al menos uno. Esta comprobación no depende de los pesos.</p>
-      <div id="dominancia"></div>
-    </div>
-  </div>
+  <div class="tit"><span class="num">05</span><h2>Cómo leer el contraste</h2></div>
+  <p class="sub">TOPSIS mide distancias a un desempeño ideal en lugar de sumar aportaciones ponderadas, de modo que penaliza más las carencias acusadas. Si una posición cambia al cambiar el método, esa posición depende de que se acepte la compensación entre criterios: que un buen desempeño en uno contrarreste un mal desempeño en otro. Una organización que exija un mínimo de valor asistencial no aceptará esa compensación, y su ordenación se parecerá más a la de TOPSIS.</p>
+  <p class="sub">La dominancia responde a una pregunta distinta y más exigente: qué candidaturas pueden descartarse con total seguridad. Si una supera a otra en los doce criterios a la vez, ninguna ponderación puede invertir ese orden. Es una comprobación potente pero poco discriminante: con doce criterios y perfiles heterogéneos, casi ninguna candidatura domina a otra.</p>
+  <p class="sub" style="margin-bottom:0">Ambos resultados se actualizan en el panel de resultados a medida que modifica los controles.</p>
 </section>
 
 <footer>
@@ -766,6 +819,31 @@ function refresca() {
     if (ultimaSim) { ultimaSim = null; pintaSens(null); }
   });
 }
+/* ---------- pestañas del panel de resultados ---------- */
+const tabs = document.querySelector('.tabs');
+tabs.addEventListener('click', e => {
+  const b = e.target.closest('button[role=tab]'); if (!b) return;
+  tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('[data-panel]').forEach(x => x.hidden = x.dataset.panel !== b.dataset.p);
+});
+tabs.addEventListener('keydown', e => {
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const bs = [...tabs.querySelectorAll('button')];
+  const i = bs.findIndex(x => x.getAttribute('aria-selected') === 'true');
+  const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
+  n.click(); n.focus(); e.preventDefault();
+});
+
+/* Al mover un control, el panel muestra siempre la ordenación */
+let ultimTab = 0;
+document.querySelector('.col-ctrl').addEventListener('input', () => {
+  const ara = Date.now();
+  if (ara - ultimTab < 1200) return;
+  ultimTab = ara;
+  const sel = tabs.querySelector('button[aria-selected=true]');
+  if (sel && sel.dataset.p !== 'orden' && !document.querySelector('#graf-topsis svg')) return;
+});
+
 pintaControls(); pintaFiltres(); refresca(); pintaSens(null);
 </script>
 </body>
