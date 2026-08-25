@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índice de Prioridad de Implantación · Modelo heurístico multicriterio</title>
+<meta name="description" content="Instrumento interactivo para priorizar la adopción de herramientas de inteligencia artificial en organizaciones sanitarias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#0B1F2A; --tinta-70:#40525C; --tinta-45:#7C8B93;
+  --fons:#EEF3F6; --paper:#FFFFFF; --linia:#D6E1E8;
+  --blau:#009FDA; --blau-fosc:#00527A; --blau-suau:#E3F2FA;
+  --ambre:#B45309; --ambre-suau:#FDF1E3;
+  --b1:#00527A; --b2:#0F86B8; --b3:#6FC4E4; --b4:#BFD4DE;
+  --r:14px; --ombra:0 1px 2px rgba(11,31,42,.06), 0 8px 24px -12px rgba(11,31,42,.18);
+  --t:cubic-bezier(.4,.05,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--fons); color:var(--tinta);
+  font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif; font-weight:500; line-height:1.15; letter-spacing:-.01em}
+.mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+
+/* ---------- barra superior ---------- */
+header{
+  position:sticky; top:0; z-index:50; background:rgba(238,243,246,.92);
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--linia);
+}
+.bar{display:flex; align-items:center; gap:20px; height:56px}
+.marca{font-family:'Fraunces',serif; font-weight:700; font-size:17px; color:var(--blau-fosc); white-space:nowrap}
+.marca span{color:var(--blau)}
+nav{display:flex; gap:2px; margin-left:auto; overflow-x:auto}
+nav a{
+  font-size:13px; color:var(--tinta-70); text-decoration:none; padding:7px 11px;
+  border-radius:8px; white-space:nowrap; transition:.15s var(--t);
+}
+nav a:hover{background:var(--blau-suau); color:var(--blau-fosc)}
+nav a:focus-visible{outline:2px solid var(--blau); outline-offset:2px}
+
+/* ---------- portada ---------- */
+.hero{padding-block:44px 20px}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--blau); margin-bottom:14px;
+}
+.hero h1{font-size:clamp(30px,4.6vw,52px); max-width:24ch; margin-bottom:22px}
+.hero h1 em{font-style:italic; font-weight:300; color:var(--blau-fosc)}
+.hero-cols{display:grid; grid-template-columns:1.35fr 1fr; gap:34px; align-items:start}
+.lede{font-size:16.5px; color:var(--tinta-70)}
+@media(max-width:820px){ .hero-cols{grid-template-columns:1fr; gap:20px} }
+.avis{
+  margin-top:18px; display:inline-flex; gap:10px; align-items:flex-start;
+  background:var(--ambre-suau); border-left:3px solid var(--ambre);
+  padding:11px 15px; border-radius:0 10px 10px 0; font-size:13.5px; max-width:70ch;
+}
+.avis b{color:var(--ambre)}
+
+/* ---------- estructura ---------- */
+section{padding-block:40px; scroll-margin-top:66px}
+.tit{display:flex; align-items:baseline; gap:14px; margin-bottom:6px}
+.tit h2{font-size:26px}
+.num{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--blau);
+  border:1px solid var(--linia); border-radius:6px; padding:2px 7px; background:var(--paper);
+}
+.sub{color:var(--tinta-70); max-width:74ch; margin-bottom:22px; font-size:14.5px}
+.card{background:var(--paper); border:1px solid var(--linia); border-radius:var(--r); box-shadow:var(--ombra)}
+.pad{padding:22px}
+.grid2{display:grid; grid-template-columns:340px 1fr; gap:22px; align-items:start}
+.grid2b{display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start}
+@media(max-width:820px){ .grid2b{grid-template-columns:1fr} }
+.grid3{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px}
+
+/* ---------- escala d'ordenació ---------- */
+#escala{position:relative}
+.fila{
+  position:relative; display:grid; grid-template-columns:26px 1fr 62px;
+  gap:12px; align-items:center; padding:9px 0;
+}
+.rang{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600;
+  color:var(--tinta-45); text-align:right;
+}
+.nom{font-size:13.5px; font-weight:500; margin-bottom:5px; display:flex; gap:8px; align-items:center}
+.codi{
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:600;
+  background:var(--blau-suau); color:var(--blau-fosc); padding:1px 6px; border-radius:5px;
+}
+.barra{height:22px; display:flex; border-radius:5px; overflow:hidden; background:#F0F4F6}
+.seg{transition:width .55s var(--t), opacity .2s}
+.seg.apagat{opacity:.28}
+.valor{
+  font-family:'IBM Plex Mono',monospace; font-size:19px; font-weight:600;
+  color:var(--blau-fosc); text-align:right;
+}
+.fila.fora .barra{background:repeating-linear-gradient(-45deg,#F6EEE4,#F6EEE4 6px,#FBF6F0 6px,#FBF6F0 12px)}
+.fila.fora .valor{color:var(--ambre); font-size:13px}
+.fila.fora .codi{background:var(--ambre-suau); color:var(--ambre)}
+.tall{display:flex; align-items:center; gap:12px; margin:16px 0 8px}
+.tall::before,.tall::after{content:''; height:2px; background:var(--ambre); flex:1; opacity:.45}
+.tall span{
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ambre); white-space:nowrap;
+}
+.bretxa{font-size:12.5px; color:var(--ambre); margin-top:4px}
+
+/* ---------- llegenda de blocs ---------- */
+.lleg{display:flex; flex-wrap:wrap; gap:6px; margin-top:18px}
+.lleg button{
+  display:flex; align-items:center; gap:7px; font:inherit; font-size:12px;
+  background:var(--paper); border:1px solid var(--linia); border-radius:20px;
+  padding:5px 12px; cursor:pointer; color:var(--tinta-70); transition:.15s var(--t);
+}
+.lleg button:hover{border-color:var(--blau); color:var(--blau-fosc)}
+.lleg button[aria-pressed=true]{background:var(--blau-fosc); border-color:var(--blau-fosc); color:#fff}
+.punt{width:9px; height:9px; border-radius:3px; flex:none}
+
+/* ---------- controls ---------- */
+.ctrl{padding:12px 0; border-bottom:1px solid var(--linia)}
+.ctrl:last-child{border-bottom:0}
+.ctrl-cap{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:7px}
+.ctrl-cap label{font-size:13px; font-weight:500; cursor:pointer}
+.ctrl-val{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:var(--blau-fosc)}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:4px;
+  background:var(--linia); border-radius:2px; outline:none; cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:17px; height:17px; border-radius:50%;
+  background:var(--paper); border:2.5px solid var(--blau); cursor:grab;
+  box-shadow:0 1px 4px rgba(11,31,42,.2); transition:transform .12s var(--t);
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.18)}
+input[type=range]::-moz-range-thumb{
+  width:17px; height:17px; border-radius:50%; background:var(--paper);
+  border:2.5px solid var(--blau); cursor:grab;
+}
+input[type=range]:focus-visible{outline:2px solid var(--blau); outline-offset:5px}
+.escala-txt{display:flex; justify-content:space-between; font-size:10.5px; color:var(--tinta-45); margin-top:4px}
+
+/* ---------- indicador de consistència ---------- */
+.cr{display:flex; align-items:center; gap:11px; padding:11px 14px; border-radius:10px; background:var(--blau-suau)}
+.cr.mal{background:var(--ambre-suau)}
+.cr-punt{width:9px; height:9px; border-radius:50%; background:var(--blau); flex:none}
+.cr.mal .cr-punt{background:var(--ambre)}
+.cr-txt{font-size:12.5px; line-height:1.4}
+.cr-num{font-family:'IBM Plex Mono',monospace; font-weight:600}
+
+/* ---------- taules ---------- */
+table{border-collapse:collapse; width:100%; font-size:12.5px}
+th{
+  text-align:left; font-weight:600; color:var(--blau-fosc); font-size:11px;
+  letter-spacing:.03em; text-transform:uppercase; padding:8px 9px;
+  border-bottom:1.5px solid var(--linia); white-space:nowrap;
+}
+td{padding:7px 9px; border-bottom:1px solid #EDF2F5}
+tbody tr:hover{background:#F7FAFC}
+td.n,th.n{text-align:center; font-family:'IBM Plex Mono',monospace}
+.punt-in{
+  width:38px; font:inherit; font-family:'IBM Plex Mono',monospace; font-size:12.5px;
+  text-align:center; border:1px solid var(--linia); border-radius:6px; padding:3px;
+  background:var(--paper); color:var(--tinta); transition:.15s var(--t);
+}
+.punt-in:hover{border-color:var(--blau)}
+.punt-in:focus{outline:none; border-color:var(--blau); box-shadow:0 0 0 3px var(--blau-suau)}
+.punt-in.veto{border-color:var(--ambre); background:var(--ambre-suau); color:var(--ambre); font-weight:600}
+
+/* ---------- botons ---------- */
+.btn{
+  font:inherit; font-size:13.5px; font-weight:500; padding:9px 18px; border-radius:9px;
+  border:1px solid var(--blau-fosc); background:var(--blau-fosc); color:#fff;
+  cursor:pointer; transition:.15s var(--t);
+}
+.btn:hover{background:#00405F; transform:translateY(-1px)}
+.btn:disabled{opacity:.5; cursor:progress; transform:none}
+.btn.ghost{background:transparent; color:var(--blau-fosc)}
+.btn.ghost:hover{background:var(--blau-suau)}
+.btn:focus-visible{outline:2px solid var(--blau); outline-offset:3px}
+.fila-btn{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+/* ---------- barra de progrés ---------- */
+.prog{height:3px; background:var(--linia); border-radius:2px; overflow:hidden; margin-top:14px; display:none}
+.prog.on{display:block}
+.prog i{display:block; height:100%; width:0; background:var(--blau); transition:width .1s linear}
+
+/* ---------- miscel·lània ---------- */
+.nota{font-size:12px; color:var(--tinta-45); margin-top:12px; line-height:1.5}
+.kpi{display:flex; gap:26px; flex-wrap:wrap; margin-top:4px}
+.kpi div{min-width:96px}
+.kpi b{display:block; font-family:'IBM Plex Mono',monospace; font-size:23px; color:var(--blau-fosc); font-weight:600}
+.kpi span{font-size:11.5px; color:var(--tinta-45)}
+svg{display:block; width:100%; height:auto}
+footer{border-top:1px solid var(--linia); padding-block:26px 40px; font-size:12.5px; color:var(--tinta-45)}
+footer a{color:var(--blau-fosc)}
+.h3{font-size:13px; font-weight:600; color:var(--blau-fosc); margin-bottom:12px; letter-spacing:.01em}
+
+@media(max-width:900px){ .grid2{grid-template-columns:1fr} nav{display:none} }
+@media(prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="marca">IPI<span>·</span>Índice de Prioridad de Implantación</div>
+    <nav>
+      <a href="#orden">Ordenación</a>
+      <a href="#pesos">Ponderación</a>
+      <a href="#puntuaciones">Puntuaciones</a>
+      <a href="#filtros">Filtros</a>
+      <a href="#robustez">Robustez</a>
+      <a href="#contraste">Contraste</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <p class="eyebrow">Trabajo de Fin de Máster · Gestión Sanitaria · UIC Barcelona</p>
+  <h1>Qué implantar <em>primero</em> cuando no se puede implantar todo</h1>
+  <div class="hero-cols">
+  <p class="lede">Un centenar de algoritmos identificados en el sistema sanitario catalán y una capacidad de absorción limitada. Este instrumento ordena las candidaturas de adopción a partir de doce criterios derivados de la guía AQuAS 2024, excluye las que no reúnen condiciones mínimas y muestra en qué medida el resultado depende de los supuestos adoptados.</p>
+  <p class="avis" style="margin-top:0"><span>▲</span><span><b>Datos de ejemplo.</b> Los juicios de comparación y las puntuaciones son sintéticos: sirven para mostrar el funcionamiento del procedimiento, no para recomendar la prioridad real de ninguna candidatura.</span></p>
+  </div>
+</div>
+
+<!-- ============================ ORDENACIÓN ============================ -->
+<section id="orden" class="wrap">
+  <div class="tit"><span class="num">01</span><h2>Ordenación</h2></div>
+  <p class="sub">Cada barra descompone el índice en la aportación de los cuatro bloques de criterios. Mueva cualquier control de las secciones siguientes y observe cómo se reordena. Bajo la línea quedan las candidaturas excluidas por los filtros, con el motivo concreto.</p>
+  <div class="card pad">
+    <div id="escala"></div>
+    <div class="lleg" id="llegenda"></div>
+    <p class="nota" id="nota-orden"></p>
+  </div>
+</section>
+
+<!-- ============================ PESOS ============================ -->
+<section id="pesos" class="wrap">
+  <div class="tit"><span class="num">02</span><h2>Ponderación</h2></div>
+  <p class="sub">Los pesos no se fijan directamente: se deducen de comparaciones entre pares. Cada control responde a una pregunta concreta, del tipo «cuánto vale pasar del peor al mejor nivel en este criterio frente a hacerlo en aquel». El indicador de coherencia avisa si los juicios se contradicen entre sí.</p>
+  <div class="grid2">
+    <div class="card pad">
+      <p class="h3">Entre bloques</p>
+      <div id="ctrl-bloques"></div>
+      <div class="cr" id="cr-bloques" style="margin-top:14px"></div>
+    </div>
+    <div class="card pad">
+      <p class="h3">Dentro de cada bloque</p>
+      <div id="ctrl-criterios"></div>
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:22px">
+    <p class="h3">Pesos resultantes</p>
+    <div id="graf-pesos"></div>
+  </div>
+</section>
+
+<!-- ============================ PUNTUACIONES ============================ -->
+<section id="puntuaciones" class="wrap">
+  <div class="tit"><span class="num">03</span><h2>Puntuaciones</h2></div>
+  <p class="sub">Cada candidatura se puntúa de 0 a 5 en los doce criterios. La escala mide la magnitud del fenómeno, no su deseabilidad: en los criterios de penalización, señalados con (−), un valor alto es desfavorable. Las celdas en ámbar incumplen un filtro.</p>
+  <div class="card pad" style="overflow-x:auto">
+    <table id="taula-punts"></table>
+    <div class="fila-btn" style="margin-top:16px">
+      <button class="btn ghost" id="btn-reset-punt">Restablecer puntuaciones</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FILTROS ============================ -->
+<section id="filtros" class="wrap">
+  <div class="tit"><span class="num">04</span><h2>Filtros</h2></div>
+  <p class="sub">Cinco condiciones no admiten compensación: una candidatura sin datos disponibles no gana viabilidad por su impacto clínico. Se aplican antes de calcular el índice. Toda exclusión genera un informe de la carencia detectada.</p>
+  <div class="grid3" id="ctrl-filtres"></div>
+  <div class="card pad" style="margin-top:18px">
+    <p class="h3">Informe de brecha</p>
+    <div id="bretxes"></div>
+  </div>
+</section>
+
+<!-- ============================ ROBUSTEZ ============================ -->
+<section id="robustez" class="wrap">
+  <div class="tit"><span class="num">05</span><h2>Robustez</h2></div>
+  <p class="sub">Un índice compuesto siempre produce una cifra, y toda cifra aparenta firmeza. Esta simulación repite el cálculo miles de veces con ponderaciones ligeramente distintas y cuenta en qué posición queda cada candidatura. Si una posición solo se sostiene con una ponderación concreta, aquí se ve.</p>
+  <div class="card pad">
+    <div class="fila-btn">
+      <label style="font-size:13px">Margen de variación de cada peso</label>
+      <select id="marge" style="font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--linia);border-radius:8px;background:var(--paper)">
+        <option value="0.10">±10 %</option>
+        <option value="0.20" selected>±20 %</option>
+        <option value="0.30">±30 %</option>
+      </select>
+      <label style="font-size:13px;margin-left:8px">Escenarios</label>
+      <select id="n-esc" style="font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--linia);border-radius:8px;background:var(--paper)">
+        <option value="1000">1.000</option>
+        <option value="10000" selected>10.000</option>
+        <option value="50000">50.000</option>
+      </select>
+      <button class="btn" id="btn-sim">Ejecutar simulación</button>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
+    <div id="graf-sens" style="margin-top:20px"></div>
+    <p class="nota" id="nota-sens"></p>
+  </div>
+</section>
+
+<!-- ============================ CONTRASTE ============================ -->
+<section id="contraste" class="wrap">
+  <div class="tit"><span class="num">06</span><h2>Contraste</h2></div>
+  <p class="sub">La misma matriz de puntuaciones y los mismos pesos, agregados de otra manera. TOPSIS mide distancias a un desempeño ideal en lugar de sumar aportaciones ponderadas, de modo que penaliza más las carencias acusadas. Si una posición cambia al cambiar el método, esa posición depende de que se acepte la compensación entre criterios.</p>
+  <div class="grid2b">
+    <div class="card pad">
+      <p class="h3">Ordenación por ambos métodos</p>
+      <div id="graf-topsis"></div>
+    </div>
+    <div class="card pad">
+      <p class="h3">Dominancia sobre los doce criterios</p>
+      <p class="nota" style="margin:0 0 14px">Una candidatura domina a otra si la iguala o supera en los doce criterios y la mejora en al menos uno. Esta comprobación no depende de los pesos.</p>
+      <div id="dominancia"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Modelo heurístico multicriterio para priorizar la adopción de herramientas de inteligencia artificial en organizaciones sanitarias.</b><br>
+    Elena Bianca Ciobanu Selaru · Máster Universitario en Gestión Sanitaria · Universitat Internacional de Catalunya · Curso 2025-2026</p>
+    <p style="margin-top:10px">Material suplementario y guiones de verificación: <a href="https://doi.org/10.5281/zenodo.22095811">doi.org/10.5281/zenodo.22095811</a></p>
+  </div>
+</footer>
+
+<script>
+/* ======================================================================
+   MODELO
+   ====================================================================== */
+const CRIT = [
+  {id:'q1', b:0, dir:+1, nom:'Valor clínico y resultados en salud',       curt:'Valor clínico'},
+  {id:'q2', b:0, dir:+1, nom:'Valor operativo y económico',               curt:'Valor operativo'},
+  {id:'q3', b:0, dir:+1, nom:'Equidad, accesibilidad y experiencia',      curt:'Equidad'},
+  {id:'q4', b:1, dir:+1, nom:'Disponibilidad y calidad de los datos',     curt:'Datos'},
+  {id:'q5', b:1, dir:+1, nom:'Madurez y validación de la solución',       curt:'Madurez'},
+  {id:'q6', b:1, dir:+1, nom:'Integrabilidad e interoperabilidad',        curt:'Integrabilidad'},
+  {id:'q7', b:2, dir:+1, nom:'Aceptación profesional y usabilidad',       curt:'Aceptación'},
+  {id:'q8', b:2, dir:-1, nom:'Fricción organizativa de implantación',     curt:'Fricción'},
+  {id:'q9', b:2, dir:+1, nom:'Escalabilidad y efecto sistémico',          curt:'Escalabilidad'},
+  {id:'q10',b:3, dir:-1, nom:'Riesgo clínico residual',                   curt:'Riesgo residual'},
+  {id:'q11',b:3, dir:-1, nom:'Esfuerzo regulatorio y de cumplimiento',    curt:'Esfuerzo regulatorio'},
+  {id:'q12',b:3, dir:+1, nom:'Transparencia, explicabilidad y gobernanza',curt:'Gobernanza'},
+];
+const BLOC = [
+  {nom:'Valor',                 curt:'I',   color:'var(--b1)', hex:'#00527A'},
+  {nom:'Viabilidad técnica',    curt:'II',  color:'var(--b2)', hex:'#0F86B8'},
+  {nom:'Viabilidad organizativa',curt:'III',color:'var(--b3)', hex:'#6FC4E4'},
+  {nom:'Riesgo y gobernanza',   curt:'IV',  color:'var(--b4)', hex:'#BFD4DE'},
+];
+const ALT = [
+  {c:'A1', nom:'Priorización de mamografías en cribado'},
+  {c:'A2', nom:'Detección de hemorragia intracraneal en TC'},
+  {c:'A3', nom:'Cribado de retinopatía diabética'},
+  {c:'A4', nom:'Predicción de sepsis en pacientes ingresados'},
+  {c:'A5', nom:'Predicción de reingreso a 30 días'},
+  {c:'A6', nom:'Predicción de inasistencia a consultas'},
+  {c:'A7', nom:'Codificación clínica automática'},
+  {c:'A8', nom:'Notas clínicas a partir de dictado'},
+];
+const X0 = [
+  [4,3,4,4,4,3,3,3,4,3,4,3],[5,3,3,3,4,3,4,3,3,4,4,3],[4,4,5,4,5,3,4,2,5,2,3,4],
+  [5,3,2,3,3,2,3,4,3,3,3,2],[3,4,3,4,3,3,3,3,4,2,2,3],[1,5,3,5,4,4,4,1,4,1,1,4],
+  [1,5,1,4,4,4,4,2,4,1,2,4],[2,5,2,3,3,3,4,3,4,3,3,1],
+];
+const J0_BLOC = {'0-1':2,'0-2':2,'0-3':3,'1-2':1,'1-3':2,'2-3':2};
+const J0_CRIT = [{'0-1':2,'0-2':5,'1-2':2},{'0-1':2,'0-2':3,'1-2':2},
+                 {'0-1':2,'0-2':3,'1-2':2},{'0-1':3,'0-2':2,'1-2':0.5}];
+const F0 = [
+  {id:'F1', q:3,  op:'<', u:2, nom:'Datos suficientes',        tipus:'Técnico',
+   bretxa:'Sin datos de calidad suficiente en la organización. Antes de repriorizar: auditoría de disponibilidad y establecimiento de una referencia de validación fiable.'},
+  {id:'F2', q:4,  op:'<', u:2, nom:'Madurez mínima',           tipus:'Técnico',
+   bretxa:'Solución en fase de prototipo. Antes de repriorizar: validación publicada y experiencia de uso fuera del entorno de desarrollo.'},
+  {id:'F3', q:9,  op:'≥', u:4, nom:'Riesgo residual admisible',tipus:'Seguridad',
+   bretxa:'Riesgo residual elevado tras las medidas previstas. Antes de repriorizar: supervisión humana efectiva, validación local y protocolo de actuación ante discrepancia.'},
+  {id:'F4', q:6,  op:'<', u:2, nom:'Aceptación profesional',   tipus:'Organizativo',
+   bretxa:'Rechazo profesional previsible. Antes de repriorizar: liderazgo clínico identificado y rediseño del circuito con los usuarios.'},
+  {id:'F5', q:11, op:'<', u:2, nom:'Gobernanza y trazabilidad',tipus:'Regulador',
+   bretxa:'Comportamiento no auditable. Antes de repriorizar: registro de eventos, trazabilidad entre entrada y salida y plan de supervisión.'},
+];
+const RI = {3:0.58, 4:0.90};
+
+let X = X0.map(f => f.slice());
+let JB = Object.assign({}, J0_BLOC);
+let JC = J0_CRIT.map(o => Object.assign({}, o));
+let FL = F0.map(f => Object.assign({}, f));
+let blocActiu = null;
+let ultimaSim = null;
+
+/* ---------- cálculo ---------- */
+const matriu = (n, sup) => {
+  const A = Array.from({length:n}, () => Array(n).fill(1));
+  for (const k in sup) { const [i,j] = k.split('-').map(Number); A[i][j] = sup[k]; A[j][i] = 1/sup[k]; }
+  return A;
+};
+const pesosGeom = A => {
+  const n = A.length;
+  const g = A.map(f => Math.pow(f.reduce((a,b)=>a*b,1), 1/n));
+  const s = g.reduce((a,b)=>a+b,0);
+  return g.map(v => v/s);
+};
+const CR = (A, w) => {
+  const n = A.length;
+  const Aw = A.map(f => f.reduce((a,v,j)=>a+v*w[j],0));
+  const lmax = Aw.reduce((a,v,i)=>a+v/w[i],0)/n;
+  return ((lmax-n)/(n-1))/RI[n];
+};
+function pesos() {
+  const wb = pesosGeom(matriu(4, JB));
+  const w = [];
+  for (let b=0; b<4; b++) pesosGeom(matriu(3, JC[b])).forEach(v => w.push(wb[b]*v));
+  return {w, wb};
+}
+const normaliza = () => X.map(f => f.map((v,i) => CRIT[i].dir===1 ? v/5 : (5-v)/5));
+function filtra() {
+  return X.map(f => {
+    const mot = [];
+    FL.forEach(fl => {
+      const v = f[fl.q];
+      if ((fl.op==='<' && v < fl.u) || (fl.op==='≥' && v >= fl.u)) mot.push(fl);
+    });
+    return mot;
+  });
+}
+function calcula() {
+  const {w} = pesos();
+  const Q = normaliza();
+  const mot = filtra();
+  const res = ALT.map((a,j) => {
+    const contrib = Q[j].map((q,i) => q*w[i]);
+    const bloc = [0,0,0,0];
+    contrib.forEach((c,i) => bloc[CRIT[i].b] += c);
+    return {...a, j, ipi: contrib.reduce((x,y)=>x+y,0), contrib, bloc, mot: mot[j]};
+  });
+  const dins = res.filter(r => !r.mot.length).sort((a,b) => b.ipi - a.ipi);
+  const fora = res.filter(r => r.mot.length);
+  return {w, Q, res, dins, fora};
+}
+
+/* ======================================================================
+   ORDENACIÓN  ·  el elemento que se recuerda
+   ====================================================================== */
+const esc = document.getElementById('escala');
+function pintaEscala(animar) {
+  const {dins, fora} = calcula();
+  const prev = new Map();
+  if (animar) esc.querySelectorAll('.fila').forEach(f => prev.set(f.dataset.c, f.getBoundingClientRect().top));
+
+  let h = '';
+  dins.forEach((r,k) => {
+    const segs = r.bloc.map((v,b) => {
+      const apagat = blocActiu !== null && blocActiu !== b ? ' apagat' : '';
+      return `<i class="seg${apagat}" style="width:${(v/0.85*100).toFixed(2)}%;background:${BLOC[b].hex}"></i>`;
+    }).join('');
+    h += `<div class="fila" data-c="${r.c}">
+      <div class="rang">${k+1}</div>
+      <div><div class="nom"><span class="codi">${r.c}</span>${r.nom}</div><div class="barra">${segs}</div></div>
+      <div class="valor">${(r.ipi*100).toFixed(1)}</div></div>`;
+  });
+  if (fora.length) {
+    h += `<div class="tall"><span>No admitidas · ${fora.length} de ${ALT.length}</span></div>`;
+    fora.forEach(r => {
+      h += `<div class="fila fora" data-c="${r.c}">
+        <div class="rang">—</div>
+        <div><div class="nom"><span class="codi">${r.c}</span>${r.nom}</div><div class="barra"></div>
+        <div class="bretxa">${r.mot.map(m=>`<b>${m.id}</b> ${m.nom}`).join(' · ')}</div></div>
+        <div class="valor">excluida</div></div>`;
+    });
+  }
+  esc.innerHTML = h;
+
+  if (animar) {
+    esc.querySelectorAll('.fila').forEach(f => {
+      const abans = prev.get(f.dataset.c);
+      if (abans === undefined) return;
+      const dy = abans - f.getBoundingClientRect().top;
+      if (!dy) return;
+      f.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],
+                {duration:520, easing:'cubic-bezier(.4,.05,.2,1)'});
+    });
+  }
+  const n = dins.length;
+  document.getElementById('nota-orden').textContent =
+    n ? `${n} candidaturas admitidas. La diferencia entre la primera y la última es de ${((dins[0].ipi-dins[n-1].ipi)*100).toFixed(1)} puntos sobre 100.`
+      : 'Ninguna candidatura supera los filtros con la configuración actual.';
+}
+
+/* leyenda: aísla un bloque en todas las barras a la vez */
+document.getElementById('llegenda').innerHTML = BLOC.map((b,i) =>
+  `<button data-b="${i}" aria-pressed="false"><span class="punt" style="background:${b.hex}"></span>${b.curt}. ${b.nom}</button>`).join('');
+document.getElementById('llegenda').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const b = +btn.dataset.b;
+  blocActiu = blocActiu === b ? null : b;
+  document.querySelectorAll('#llegenda button').forEach(x =>
+    x.setAttribute('aria-pressed', +x.dataset.b === blocActiu));
+  pintaEscala(false);
+});
+
+/* ======================================================================
+   PONDERACIÓN
+   ====================================================================== */
+const SAATY = [1/9,1/8,1/7,1/6,1/5,1/4,1/3,1/2,1,2,3,4,5,6,7,8,9];
+const idxSaaty = v => { let m=0,d=1e9; SAATY.forEach((s,i)=>{const x=Math.abs(Math.log(s)-Math.log(v)); if(x<d){d=x;m=i;}}); return m; };
+const fmtSaaty = v => v>=1 ? String(Math.round(v)) : `1/${Math.round(1/v)}`;
+
+function control(etq, val, onInput) {
+  const w = document.createElement('div'); w.className='ctrl';
+  w.innerHTML = `<div class="ctrl-cap"><label>${etq}</label><span class="ctrl-val mono">${fmtSaaty(val)}</span></div>
+    <input type="range" min="0" max="16" step="1" value="${idxSaaty(val)}" aria-label="${etq}">
+    <div class="escala-txt"><span>el segundo, mucho más</span><span>igual</span><span>el primero, mucho más</span></div>`;
+  const inp = w.querySelector('input'), out = w.querySelector('.ctrl-val');
+  inp.addEventListener('input', () => {
+    const v = SAATY[+inp.value]; out.textContent = fmtSaaty(v); onInput(v);
+  });
+  return w;
+}
+function pintaControls() {
+  const cb = document.getElementById('ctrl-bloques'); cb.innerHTML='';
+  [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(([i,j]) => {
+    cb.appendChild(control(`${BLOC[i].nom} frente a ${BLOC[j].nom}`, JB[`${i}-${j}`],
+      v => { JB[`${i}-${j}`]=v; refresca(); }));
+  });
+  const cc = document.getElementById('ctrl-criterios'); cc.innerHTML='';
+  BLOC.forEach((b,bi) => {
+    const cr = CRIT.filter(c=>c.b===bi);
+    const t = document.createElement('p');
+    t.className='h3'; t.style.marginTop = bi?'20px':'0';
+    t.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${b.hex};margin-right:7px"></span>${b.curt}. ${b.nom}`;
+    cc.appendChild(t);
+    [[0,1],[0,2],[1,2]].forEach(([i,j]) => {
+      cc.appendChild(control(`${cr[i].curt} frente a ${cr[j].curt}`, JC[bi][`${i}-${j}`],
+        v => { JC[bi][`${i}-${j}`]=v; refresca(); }));
+    });
+  });
+}
+function pintaCR() {
+  const crB = CR(matriu(4,JB), pesosGeom(matriu(4,JB)));
+  const crC = JC.map(o => CR(matriu(3,o), pesosGeom(matriu(3,o))));
+  const pitjor = Math.max(crB, ...crC);
+  const mal = pitjor >= 0.10;
+  const el = document.getElementById('cr-bloques');
+  el.className = 'cr' + (mal ? ' mal' : '');
+  el.innerHTML = `<span class="cr-punt"></span><span class="cr-txt">
+    ${mal ? 'Los juicios se contradicen entre sí' : 'Los juicios son coherentes entre sí'}.
+    Peor razón de consistencia: <b class="cr-num">${pitjor.toFixed(4)}</b>${mal ? ' · por encima del umbral de 0,10, conviene revisarlos' : ' · por debajo del umbral de 0,10'}.</span>`;
+}
+function pintaPesos() {
+  const {w} = pesos();
+  const max = Math.max(...w), W = 700, X0 = 176, X1 = 596, H = 27;
+  let h = `<svg viewBox="0 0 ${W} ${CRIT.length*H+8}" role="img" aria-label="Pesos globales de los doce criterios">`;
+  CRIT.forEach((c,i) => {
+    const y = i*H+4, l = w[i]/max*(X1-X0);
+    h += `<text x="0" y="${y+13}" font-size="12.5" fill="#40525C" font-family="IBM Plex Sans">${c.curt}${c.dir<0?' (−)':''}</text>
+      <rect x="${X0}" y="${y+4}" width="${l.toFixed(1)}" height="14" rx="3" fill="${BLOC[c.b].hex}">
+        <title>${c.nom}: ${(w[i]*100).toFixed(1)} %</title>
+        <animate attributeName="width" from="0" to="${l.toFixed(1)}" dur="0.45s" fill="freeze"/></rect>
+      <text x="${(X0+l+8).toFixed(1)}" y="${y+14.5}" font-size="12" fill="#00527A" font-family="IBM Plex Mono" font-weight="600">${(w[i]*100).toFixed(1)} %</text>`;
+  });
+  document.getElementById('graf-pesos').innerHTML = h + '</svg>';
+}
+
+/* ======================================================================
+   PUNTUACIONES
+   ====================================================================== */
+function pintaTaula() {
+  const mot = filtra();
+  let h = `<thead><tr><th>Candidatura</th>${CRIT.map(c=>`<th class="n" title="${c.nom}">${c.id}${c.dir<0?'<br><span style="font-weight:400;text-transform:none">(−)</span>':''}</th>`).join('')}</tr></thead><tbody>`;
+  ALT.forEach((a,j) => {
+    h += `<tr><td><span class="codi">${a.c}</span> ${a.nom}</td>`;
+    CRIT.forEach((c,i) => {
+      const veto = mot[j].some(m => m.q === i);
+      h += `<td class="n"><input class="punt-in${veto?' veto':''}" type="number" min="0" max="5" step="1"
+        value="${X[j][i]}" data-j="${j}" data-i="${i}" aria-label="${a.c}, ${c.nom}"></td>`;
+    });
+    h += '</tr>';
+  });
+  document.getElementById('taula-punts').innerHTML = h + '</tbody>';
+}
+document.getElementById('taula-punts').addEventListener('input', e => {
+  const el = e.target; if (!el.classList.contains('punt-in')) return;
+  let v = Math.max(0, Math.min(5, Math.round(+el.value || 0)));
+  X[+el.dataset.j][+el.dataset.i] = v;
+  refresca();
+});
+document.getElementById('btn-reset-punt').addEventListener('click', () => {
+  X = X0.map(f => f.slice()); refresca();
+});
+
+/* ======================================================================
+   FILTROS
+   ====================================================================== */
+function pintaFiltres() {
+  document.getElementById('ctrl-filtres').innerHTML = FL.map((f,k) => `
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <span class="codi">${f.id}</span>
+        <span style="font-size:11px;color:var(--tinta-45)">${f.tipus}</span>
+      </div>
+      <p style="font-size:13.5px;font-weight:500;margin:8px 0 3px">${f.nom}</p>
+      <p class="nota" style="margin:0 0 12px">Se aplica sobre <b class="mono">${CRIT[f.q].id}</b>, ${CRIT[f.q].curt.toLowerCase()}</p>
+      <div class="ctrl-cap"><label>Excluye si el valor es ${f.op==='<'?'menor que':'igual o mayor que'}</label>
+        <span class="ctrl-val mono" id="u-${k}">${f.u}</span></div>
+      <input type="range" min="0" max="5" step="1" value="${f.u}" data-k="${k}" aria-label="Umbral de ${f.id}">
+    </div>`).join('');
+  document.querySelectorAll('#ctrl-filtres input').forEach(inp =>
+    inp.addEventListener('input', () => {
+      const k = +inp.dataset.k; FL[k].u = +inp.value;
+      document.getElementById('u-'+k).textContent = inp.value; refresca();
+    }));
+}
+function pintaBretxes() {
+  const {fora} = calcula();
+  document.getElementById('bretxes').innerHTML = fora.length ? fora.map(r => `
+    <div style="border-left:3px solid var(--ambre);padding:2px 0 2px 15px;margin-bottom:16px">
+      <p style="font-size:13.5px;font-weight:500"><span class="codi">${r.c}</span> ${r.nom}</p>
+      ${r.mot.map(m => `<p class="nota" style="margin-top:5px"><b style="color:var(--ambre)">${m.id} · ${m.nom}.</b> ${m.bretxa}</p>`).join('')}
+    </div>`).join('')
+    : '<p class="nota" style="margin:0">Con la configuración actual ninguna candidatura queda excluida. Suba algún umbral en los controles de arriba para ver el informe.</p>';
+}
+
+/* ======================================================================
+   ROBUSTEZ  ·  simulación en el navegador
+   ====================================================================== */
+function simula(margen, n, onProgres) {
+  return new Promise(resolve => {
+    const {w} = pesos(), Q = normaliza(), mot = filtra();
+    const idx = ALT.map((_,j)=>j).filter(j => !mot[j].length);
+    const m = idx.length;
+    const cnt = idx.map(()=>Array(m).fill(0));
+    let fet = 0;
+    const bloc = () => {
+      const fi = Math.min(fet + Math.ceil(n/20), n);
+      for (; fet < fi; fet++) {
+        const wp = w.map(v => v*(1+(2*Math.random()-1)*margen));
+        const s = wp.reduce((a,b)=>a+b,0);
+        const v = idx.map(j => Q[j].reduce((a,q,i)=>a+q*wp[i],0)/s);
+        const ord = v.map((x,k)=>[x,k]).sort((a,b)=>b[0]-a[0]);
+        ord.forEach(([,k], p) => cnt[k][p]++);
+      }
+      onProgres(fet/n);
+      if (fet < n) requestAnimationFrame(bloc);
+      else resolve({idx, cnt, n, m, margen});
+    };
+    requestAnimationFrame(bloc);
+  });
+}
+function pintaSens(r) {
+  if (!r) { document.getElementById('graf-sens').innerHTML =
+    '<p class="nota" style="margin:0">Pulse «Ejecutar simulación» para ver la distribución de posiciones.</p>'; return; }
+  const {idx, cnt, n} = r;
+  const {dins} = calcula();
+  const ordre = dins.map(d => idx.indexOf(d.j)).filter(k => k >= 0);
+  const TON = ['#00527A','#0F6E9E','#0F86B8','#4FB0D8','#9AD3EC','#CFE7F3'];
+  const W = 700, X0 = 44, X1 = 690, H = 30;
+  let h = `<svg viewBox="0 0 ${W} ${ordre.length*H+26}" role="img" aria-label="Distribución de posiciones en la simulación">`;
+  ordre.forEach((k,f) => {
+    const y = f*H, tot = cnt[k].reduce((a,b)=>a+b,0) || 1;
+    h += `<text x="0" y="${y+16}" font-size="12.5" fill="#0B1F2A" font-family="IBM Plex Sans" font-weight="600">${ALT[idx[k]].c}</text>`;
+    let x = X0;
+    cnt[k].forEach((c,p) => {
+      if (!c) return;
+      const wd = c/tot*(X1-X0);
+      h += `<rect x="${x.toFixed(1)}" y="${y+4}" width="${wd.toFixed(1)}" height="17" fill="${TON[p]||'#DDE6EB'}">
+        <title>${ALT[idx[k]].c} · posición ${p+1}: ${c.toLocaleString('es')} escenarios (${(c/tot*100).toFixed(1)} %)</title></rect>`;
+      if (wd > 26) h += `<text x="${(x+wd/2).toFixed(1)}" y="${y+16}" font-size="11.5" text-anchor="middle"
+        fill="${p<3?'#fff':'#0B1F2A'}" font-family="IBM Plex Mono" font-weight="600">${p+1}</text>`;
+      x += wd;
+    });
+  });
+  h += `<text x="${X0}" y="${ordre.length*H+18}" font-size="11" fill="#7C8B93" font-family="IBM Plex Sans">Porcentaje de escenarios en cada posición · pase el cursor por encima para el detalle</text>`;
+  document.getElementById('graf-sens').innerHTML = h + '</svg>';
+
+  const lider = ordre[0], pct = cnt[lider][0]/n*100;
+  document.getElementById('nota-sens').innerHTML =
+    `<b>${ALT[idx[lider]].c}</b> ocupa la primera posición en el <b>${pct.toFixed(1)} %</b> de los ${n.toLocaleString('es')} escenarios con un margen del ±${(r.margen*100).toFixed(0)} %. ` +
+    (pct > 99.5 ? 'La recomendación principal no depende de la ponderación concreta empleada.'
+                : 'La primera posición depende de la ponderación: conviene presentar el resultado por tramos y no como un orden firme.');
+}
+const btnSim = document.getElementById('btn-sim'), prog = document.getElementById('prog');
+btnSim.addEventListener('click', async () => {
+  btnSim.disabled = true; btnSim.textContent = 'Calculando…'; prog.classList.add('on');
+  const r = await simula(+document.getElementById('marge').value, +document.getElementById('n-esc').value,
+                         p => prog.firstElementChild.style.width = (p*100)+'%');
+  ultimaSim = r; pintaSens(r);
+  btnSim.disabled = false; btnSim.textContent = 'Ejecutar simulación';
+  setTimeout(() => { prog.classList.remove('on'); prog.firstElementChild.style.width = '0'; }, 400);
+});
+
+/* ======================================================================
+   CONTRASTE
+   ====================================================================== */
+function topsis() {
+  const {w, Q, dins} = calcula();
+  const r = dins.map(d => {
+    let dp = 0, dm = 0;
+    Q[d.j].forEach((q,i) => { const v = q*w[i]; dp += (v-w[i])**2; dm += v*v; });
+    dp = Math.sqrt(dp); dm = Math.sqrt(dm);
+    return {...d, cc: dm/(dp+dm)};
+  });
+  const perIPI = dins.map(d => d.c);
+  const perCC = r.slice().sort((a,b) => b.cc - a.cc).map(d => d.c);
+  return {r, perIPI, perCC};
+}
+function pintaTopsis() {
+  const {perIPI, perCC} = topsis();
+  const n = perIPI.length; if (!n) { document.getElementById('graf-topsis').innerHTML=''; return; }
+  const W = 420, H = 42, T = 26, XA = 128, XB = 292;
+  let h = `<svg viewBox="0 0 ${W} ${n*H+T+22}" role="img" aria-label="Comparación entre ambas ordenaciones">`;
+  h += `<text x="${XA}" y="14" font-size="12.5" fill="#00527A" font-family="IBM Plex Sans" font-weight="600" text-anchor="middle">Índice</text>
+        <text x="${XB}" y="14" font-size="12.5" fill="#00527A" font-family="IBM Plex Sans" font-weight="600" text-anchor="middle">TOPSIS</text>`;
+  perIPI.forEach((c,i) => {
+    const j = perCC.indexOf(c);
+    const y1 = T+i*H, y2 = T+j*H, mou = i !== j;
+    h += `<line x1="${XA+10}" y1="${y1}" x2="${XB-10}" y2="${y2}" stroke="${mou?'#B45309':'#D6E1E8'}" stroke-width="${mou?2:1.2}" stroke-linecap="round"/>
+      <circle cx="${XA+10}" cy="${y1}" r="5" fill="${mou?'#B45309':'#9FB0B9'}"/>
+      <circle cx="${XB-10}" cy="${y2}" r="5" fill="${mou?'#B45309':'#9FB0B9'}"/>
+      <text x="${XA}" y="${y1+4.5}" font-size="12.5" text-anchor="end" font-family="IBM Plex Sans"
+        fill="${mou?'#0B1F2A':'#40525C'}" font-weight="${mou?600:400}">${i+1}. ${c}</text>
+      <text x="${XB}" y="${y2+4.5}" font-size="12.5" font-family="IBM Plex Sans"
+        fill="${mou?'#0B1F2A':'#40525C'}" font-weight="${mou?600:400}">${j+1}. ${c}</text>`;
+  });
+  const dif = perIPI.filter((c,i) => perCC.indexOf(c) !== i).length;
+  h += `<text x="${W/2}" y="${n*H+T+14}" font-size="11" text-anchor="middle" fill="#7C8B93" font-family="IBM Plex Sans">${
+    dif ? `${dif} de ${n} posiciones cambian al cambiar el método` : 'Ambos métodos coinciden en todas las posiciones'}</text>`;
+  document.getElementById('graf-topsis').innerHTML = h + '</svg>';
+}
+function pintaDominancia() {
+  const {Q, dins} = calcula();
+  const rows = dins.map(a => {
+    const dom = dins.filter(b => b.j !== a.j &&
+      Q[b.j].every((q,i) => q >= Q[a.j][i]) && Q[b.j].some((q,i) => q > Q[a.j][i]));
+    return {c:a.c, nom:a.nom, dom};
+  });
+  document.getElementById('dominancia').innerHTML = `<table><tbody>${rows.map(r => `
+    <tr><td><span class="codi">${r.c}</span></td>
+    <td>${r.nom}</td>
+    <td style="text-align:right;white-space:nowrap">${r.dom.length
+      ? `<span style="color:var(--tinta-45)">dominada por ${r.dom.map(d=>d.c).join(', ')}</span>`
+      : `<b style="color:var(--blau-fosc)">no dominada</b>`}</td></tr>`).join('')}</tbody></table>
+    <p class="nota">${rows.filter(r=>!r.dom.length).length} de ${rows.length} candidaturas no resultan superadas por ninguna otra en los doce criterios a la vez. Que una candidatura no sea dominada no implica que sea preferible: implica que ninguna ponderación permite descartarla.</p>`;
+}
+
+/* ======================================================================
+   CICLO
+   ====================================================================== */
+let pendent = null;
+function refresca() {
+  if (pendent) cancelAnimationFrame(pendent);
+  pendent = requestAnimationFrame(() => {
+    pintaEscala(true); pintaCR(); pintaPesos(); pintaTaula();
+    pintaBretxes(); pintaTopsis(); pintaDominancia();
+    if (ultimaSim) { ultimaSim = null; pintaSens(null); }
+  });
+}
+pintaControls(); pintaFiltres(); refresca(); pintaSens(null);
+</script>
+</body>
+</html>
